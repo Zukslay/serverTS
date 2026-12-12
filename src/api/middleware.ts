@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response} from "express";
-import { configurationApi } from "../config.js"; 
+import { config } from "../config.js"; 
+import { badRequest, forbidden, notFound, unauthorized } from "./errors.js";
 
 export function middlewareLogResponses(req: Request, res: Response, next: NextFunction ): void {
     res.on("finish",() => {
@@ -11,11 +12,24 @@ export function middlewareLogResponses(req: Request, res: Response, next: NextFu
 }
 
 export function middlewareMetricsInc(req: Request, res: Response, next: NextFunction): void {
-    configurationApi.fileserverHits += 1;
+    config.api.fileserverHits += 1;
     next();
 }
 
-export function handleErrorMiddleware(err: Error, req: Request, res: Response, next: NextFunction): void {
-    console.log(err);
-    res.status(500).json({"error": "Something went wrong on our end"});
+export function handlerErrorMiddleware(err: Error, req: Request, res: Response, next: NextFunction): void {
+    if (err instanceof badRequest){
+        res.status(400).json({error: err.message});
+        return;
+    } else if (err instanceof unauthorized){
+        res.status(401).json({error: err.message});
+        return;
+    } else if (err instanceof forbidden){
+        res.status(403).json({error: err.message});
+        return;
+    } else if (err instanceof notFound){
+        res.status(404).json({error: err.message});
+        return;
+    }
+    res.status(500).json({error: err.message});
+    return;
 }

@@ -1,5 +1,5 @@
 import { Request, Response} from "express";
-import { configurationApi } from "../config.js";
+import { config } from "../config.js";
 
 export function handlerReadiness(req: Request, res: Response): void {
     res.set({
@@ -15,12 +15,12 @@ export function handlerNumRequest(req:Request, res: Response): void {
   res.send(`<html>
   <body>
     <h1>Welcome, Chirpy Admin</h1>
-    <p>Chirpy has been visited ${configurationApi.fileserverHits} times!</p>
+    <p>Chirpy has been visited ${config.api.fileserverHits} times!</p>
   </body>
 </html>`)
 }
 
 export function handlerResetNumRequest(req:Request, res: Response): void {
-  configurationApi.fileserverHits = 0;
+  config.api.fileserverHits = 0;
   res.sendStatus(200);
 }
